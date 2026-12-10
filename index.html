@@ -4,13 +4,81 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mantenimiento de equipos de cómputo Bendario</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 760px; margin: 32px auto; padding: 0 16px; color: #222; }
+    h1 { font-size: 1.6rem; }
+    .panel { border: 1px solid #ccc; border-radius: 10px; padding: 18px; margin: 16px 0; }
+    label { display:block; margin: 12px 0 5px; }
+    input, select, button { font: inherit; padding: 10px; box-sizing: border-box; }
+    input, select { width: 100%; max-width: 420px; }
+    button { margin-top: 14px; cursor: pointer; border: 0; border-radius: 6px; background: #2457a6; color: white; }
+    button.secondary { background: #555; margin-left: 6px; }
+    #operaciones, #prestamoCampos, #recargoCampos { display:none; }
+    #salida { background:#111; color:#eee; min-height:100px; padding:14px; border-radius:8px; white-space:pre-wrap; }
+    .nota { color:#555; font-size:.95rem; }
+  </style>
 </head>
 <body>
   <h1>Mantenimiento de equipos de cómputo Bendario</h1>
-  <p>El programa se ejecuta al cargar esta página.</p>
-  <p>Abre las herramientas del navegador (F12) y entra en la pestaña <strong>Consola</strong> para ver los resultados.</p>
+  <p class="nota">Ingresa los datos y utiliza los botones. Los resultados también se mostrarán en la consola del navegador.</p>
 
-  <script>
+  <section class="panel" id="entrada">
+    <h2>Ingreso al sistema</h2>
+    <label for="usuario">Usuario</label>
+    <input id="usuario" autocomplete="username">
+    <label for="clave">Contraseña</label>
+    <input id="clave" type="password" autocomplete="current-password">
+    <button id="entrar">Ingresar</button>
+    <p id="mensajeEntrada" aria-live="polite"></p>
+  </section>
+
+  <section class="panel" id="operaciones">
+    <h2>Menú principal</h2>
+    <label for="opcion">Selecciona una operación</label>
+    <select id="opcion">
+      <option value="">-- Selecciona --</option>
+      <option value="1">1. Consultar disponibilidad</option>
+      <option value="2">2. Registrar préstamo</option>
+      <option value="3">3. Calcular recargo por retraso</option>
+      <option value="4">4. Salir</option>
+    </select>
+
+    <div id="consultaCampos">
+      <label for="herramientaConsulta">Herramienta</label>
+      <select id="herramientaConsulta">
+        <option value="destornilladorPrecision">Destornillador de precisión</option>
+        <option value="pulseraAntiestatica">Pulsera antiestática</option>
+        <option value="estacionAireCaliente">Estación de aire caliente para reballing</option>
+      </select>
+      <button id="consultar">Consultar disponibilidad</button>
+    </div>
+
+    <div id="prestamoCampos">
+      <label for="herramientaPrestamo">Herramienta que deseas prestar</label>
+      <select id="herramientaPrestamo">
+        <option value="destornilladorPrecision">Destornillador de precisión</option>
+        <option value="pulseraAntiestatica">Pulsera antiestática</option>
+        <option value="estacionAireCaliente">Estación de aire caliente para reballing</option>
+      </select>
+      <button id="prestar">Registrar préstamo</button>
+    </div>
+
+    <div id="recargoCampos">
+      <label for="dias">Días de retraso</label>
+      <input id="dias" type="number" min="0" step="1">
+      <label for="cobro">Recargo por día</label>
+      <input id="cobro" type="number" min="0" step="any">
+      <button id="calcular">Calcular recargo</button>
+    </div>
+    <button class="secondary" id="salir">Salir</button>
+  </section>
+
+  <section class="panel">
+    <h2>Resultados</h2>
+    <div id="salida" role="status">Esperando ingreso al sistema...</div>
+  </section>
+
+<script>
 // LLAVES DEL TALLER: DATOS PARA ENTRAR
 const llaveDelMostrador = "el_Bendario";
 const secretoDelTaller = "el_Bendario_chachacha93";
@@ -44,128 +112,119 @@ const sacarLaCuenta = (diasDeDemora, cobroPorDia) => {
   return diasDeDemora * cobroPorDia;
 };
 
+const salida = document.getElementById("salida");
+const escribirResultado = (mensaje) => {
+  salida.textContent = mensaje;
+  console.log(mensaje);
+};
+
 // QUIEN TOCA LA PUERTA: CONTROL DE ENTRADA
+let golpesDados = 0;
 function quienTocaLaPuerta() {
-  let golpesDados = 0;
+  const quienEntra = document.getElementById("usuario").value;
+  const claveDicha = document.getElementById("clave").value;
 
-  while (golpesDados < tresGolpes) {
-    const quienEntra = prompt("Usuario:");
-    const claveDicha = prompt("Contraseña:");
-
-    if (
-      quienEntra === llaveDelMostrador &&
-      claveDicha === secretoDelTaller
-    ) {
-      console.log("Acceso concedido al inventario de mantenimiento Bendario.");
-      return true;
-    }
-
-    golpesDados++;
-    const golpesQueQuedan = tresGolpes - golpesDados;
-
-    if (golpesQueQuedan > 0) {
-      alert(`Datos incorrectos. Quedan ${golpesQueQuedan} intentos.`);
-    } else {
-      alert("Acceso bloqueado en el sistema de mantenimiento Bendario.");
-    }
+  if (quienEntra === llaveDelMostrador && claveDicha === secretoDelTaller) {
+    console.log("Acceso concedido al inventario de mantenimiento Bendario.");
+    escribirResultado("Acceso concedido al inventario de mantenimiento Bendario.");
+    document.getElementById("entrada").style.display = "none";
+    document.getElementById("operaciones").style.display = "block";
+    return true;
   }
 
+  golpesDados++;
+  const golpesQueQuedan = tresGolpes - golpesDados;
+  const mensaje = golpesQueQuedan > 0
+    ? `Datos incorrectos. Quedan ${golpesQueQuedan} intentos.`
+    : "Acceso bloqueado en el sistema de mantenimiento Bendario.";
+
+  document.getElementById("mensajeEntrada").textContent = mensaje;
+  escribirResultado(mensaje);
+
+  if (golpesQueQuedan <= 0) {
+    document.getElementById("entrar").disabled = true;
+    document.getElementById("usuario").disabled = true;
+    document.getElementById("clave").disabled = true;
+  }
   return false;
 }
 
 // MANOS A LA OBRA: MOSTRADOR DE OPERACIONES
 function manosALaObra() {
-  let caminoEscogido = "";
+  const caminoEscogido = document.getElementById("opcion").value;
+  document.getElementById("consultaCampos").style.display = caminoEscogido === "1" ? "block" : "none";
+  document.getElementById("prestamoCampos").style.display = caminoEscogido === "2" ? "block" : "none";
+  document.getElementById("recargoCampos").style.display = caminoEscogido === "3" ? "block" : "none";
 
-  while (caminoEscogido !== "4") {
-    caminoEscogido = prompt(
-      "Mantenimiento de equipos de cómputo Bendario\n" +
-      "1. Consultar disponibilidad\n" +
-      "2. Registrar préstamo\n" +
-      "3. Calcular recargo por retraso\n" +
-      "4. Salir"
-    );
+  if (caminoEscogido === "4") {
+    escribirResultado("Sesión de mantenimiento Bendario finalizada.");
+    document.getElementById("operaciones").style.display = "none";
+  } else if (caminoEscogido === "") {
+    escribirResultado("Selecciona una opción del menú.");
+  }
+}
 
-    if (caminoEscogido === null) {
-      caminoEscogido = "4";
-    }
+// CONSULTAR DISPONIBILIDAD
+function consultarDisponibilidad() {
+  const fierroSolicitado = document.getElementById("herramientaConsulta").value;
+  const fierroEncontrado = cajonDeLosTesoros[fierroSolicitado];
 
-    switch (caminoEscogido) {
-      case "1": {
-        const fierroSolicitado = prompt(
-          "Escribe: destornilladorPrecision, pulseraAntiestatica o estacionAireCaliente"
-        );
+  if (fierroEncontrado === undefined) {
+    escribirResultado("Herramienta no registrada en el inventario Bendario.");
+  } else {
+    const piezasQueQuedan = contarLoQueQueda(fierroEncontrado);
+    escribirResultado(`${fierroEncontrado.comoSeLlama}: ${piezasQueQuedan} disponibles.`);
+  }
+}
 
-        const fierroEncontrado = cajonDeLosTesoros[fierroSolicitado];
+// SALIDA DE HERRAMIENTAS DEL TALLER
+function registrarPrestamo() {
+  const fierroSolicitado = document.getElementById("herramientaPrestamo").value;
+  const fierroEncontrado = cajonDeLosTesoros[fierroSolicitado];
 
-        if (fierroEncontrado === undefined) {
-          console.log("Herramienta no registrada en el inventario Bendario.");
-        } else {
-          const piezasQueQuedan = contarLoQueQueda(fierroEncontrado);
-          console.log(`${fierroEncontrado.comoSeLlama}: ${piezasQueQuedan} disponibles.`);
-        }
-        break;
-      }
+  if (fierroEncontrado === undefined) {
+    escribirResultado("Herramienta no registrada en el inventario Bendario.");
+  } else if (contarLoQueQueda(fierroEncontrado) > 0) {
+    fierroEncontrado.cuantasSalieron++;
+    escribirResultado(`Préstamo registrado: ${fierroEncontrado.comoSeLlama}.`);
+  } else {
+    escribirResultado(`No quedan unidades disponibles de ${fierroEncontrado.comoSeLlama}.`);
+  }
+}
 
-      // SALIDA DE HERRAMIENTAS DEL TALLER
-      case "2": {
-        const fierroSolicitado = prompt(
-          "¿Qué herramienta deseas prestar? (destornilladorPrecision, pulseraAntiestatica o estacionAireCaliente)"
-        );
+// CUENTAS POR DEMORAS
+function calcularRecargo() {
+  const diasDeDemora = Number(document.getElementById("dias").value);
+  const cobroPorDia = Number(document.getElementById("cobro").value);
 
-        const fierroEncontrado = cajonDeLosTesoros[fierroSolicitado];
-
-        if (fierroEncontrado === undefined) {
-          console.log("Herramienta no registrada en el inventario Bendario.");
-        } else if (contarLoQueQueda(fierroEncontrado) > 0) {
-          fierroEncontrado.cuantasSalieron++;
-          console.log(`Préstamo registrado: ${fierroEncontrado.comoSeLlama}.`);
-        } else {
-          console.log(`No quedan unidades disponibles de ${fierroEncontrado.comoSeLlama}.`);
-        }
-        break;
-      }
-
-      // CUENTAS POR DEMORAS
-      case "3": {
-        const diasDeDemora = Number(prompt("¿Cuántos días de retraso?"));
-        const cobroPorDia = Number(prompt("¿Cuál es el recargo por día?"));
-
-        if (
-          Number.isInteger(diasDeDemora) &&
-          diasDeDemora >= 0 &&
-          Number.isFinite(cobroPorDia) &&
-          cobroPorDia >= 0
-        ) {
-          const cuentaFinal = sacarLaCuenta(diasDeDemora, cobroPorDia);
-          console.log(`Recargo por retraso: ${cuentaFinal}.`);
-        } else {
-          console.log("Ingresa días y recargo válidos.");
-        }
-        break;
-      }
-
-      case "4":
-        console.log("Sesión de mantenimiento Bendario finalizada.");
-        break;
-
-      default:
-        console.log("Opción no válida en el menú de mantenimiento Bendario.");
-    }
+  if (
+    document.getElementById("dias").value.trim() !== "" &&
+    document.getElementById("cobro").value.trim() !== "" &&
+    Number.isInteger(diasDeDemora) &&
+    diasDeDemora >= 0 &&
+    Number.isFinite(cobroPorDia) &&
+    cobroPorDia >= 0
+  ) {
+    const cuentaFinal = sacarLaCuenta(diasDeDemora, cobroPorDia);
+    escribirResultado(`Recargo por retraso: ${cuentaFinal}.`);
+  } else {
+    escribirResultado("Ingresa días y recargo válidos.");
   }
 }
 
 // ABRIR EL CHUZO: ARRANQUE DEL SISTEMA
 function abrirElChuzo() {
-  const entradaPermitida = quienTocaLaPuerta();
-
-  if (entradaPermitida === true) {
+  document.getElementById("entrar").addEventListener("click", quienTocaLaPuerta);
+  document.getElementById("opcion").addEventListener("change", manosALaObra);
+  document.getElementById("consultar").addEventListener("click", consultarDisponibilidad);
+  document.getElementById("prestar").addEventListener("click", registrarPrestamo);
+  document.getElementById("calcular").addEventListener("click", calcularRecargo);
+  document.getElementById("salir").addEventListener("click", () => {
+    document.getElementById("opcion").value = "4";
     manosALaObra();
-  }
+  });
 }
-
 abrirElChuzo();
-
-  </script>
+</script>
 </body>
 </html>
