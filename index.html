@@ -1,47 +1,171 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Sistema Bendario para préstamos de herramientas de mantenimiento de equipos de cómputo.">
-  <title>Herramientas de mantenimiento | Bendario</title>
-  <style>
-    :root {
-      font-family: system-ui, sans-serif;
-      color: #172033;
-      background: #f2f5f9;
-    }
-    body {
-      min-height: 100vh;
-      margin: 0;
-      display: grid;
-      place-items: center;
-    }
-    main {
-      box-sizing: border-box;
-      width: min(42rem, calc(100% - 2rem));
-      padding: 2rem;
-      border: 1px solid #d7e0eb;
-      border-radius: 1rem;
-      background: white;
-      box-shadow: 0 1rem 2.5rem #17203314;
-    }
-    h1 { margin-top: 0; }
-    p { line-height: 1.6; }
-    code {
-      padding: .12rem .35rem;
-      border-radius: .25rem;
-      background: #eef2f7;
-    }
-  </style>
-  <script src="./ejercicio%20con%20paradas.js" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mantenimiento de equipos de cómputo Bendario</title>
 </head>
 <body>
-  <main>
-    <h1>Sistema de herramientas Bendario</h1>
-    <p>Este ejercicio gestiona el acceso, el inventario de herramientas, los préstamos y los recargos por retraso.</p>
-    <p>El inicio de sesión aparecerá automáticamente al cargar la página. Los avisos se muestran en ventanas emergentes y los resultados de las operaciones aparecen en la consola del navegador.</p>
-    <p>Para ver la consola, abre las herramientas de desarrollador del navegador con <code>F12</code> y selecciona la pestaña <code>Consola</code>.</p>
-  </main>
+  <h1>Mantenimiento de equipos de cómputo Bendario</h1>
+  <p>El programa se ejecuta al cargar esta página.</p>
+  <p>Abre las herramientas del navegador (F12) y entra en la pestaña <strong>Consola</strong> para ver los resultados.</p>
+
+  <script>
+// LLAVES DEL TALLER: DATOS PARA ENTRAR
+const llaveDelMostrador = "el_Bendario";
+const secretoDelTaller = "el_Bendario_chachacha93";
+const tresGolpes = 3;
+
+// CAJÓN DE LOS TESOROS: INVENTARIO DEL TALLER
+const cajonDeLosTesoros = {
+  destornilladorPrecision: {
+    comoSeLlama: "Destornillador de precisión",
+    cuantasHay: 3,
+    cuantasSalieron: 1
+  },
+  pulseraAntiestatica: {
+    comoSeLlama: "Pulsera antiestática",
+    cuantasHay: 2,
+    cuantasSalieron: 0
+  },
+  estacionAireCaliente: {
+    comoSeLlama: "Estación de aire caliente para reballing",
+    cuantasHay: 1,
+    cuantasSalieron: 0
+  }
+};
+
+// CUENTAS DEL TALLER
+const contarLoQueQueda = (fierro) => {
+  return fierro.cuantasHay - fierro.cuantasSalieron;
+};
+
+const sacarLaCuenta = (diasDeDemora, cobroPorDia) => {
+  return diasDeDemora * cobroPorDia;
+};
+
+// QUIEN TOCA LA PUERTA: CONTROL DE ENTRADA
+function quienTocaLaPuerta() {
+  let golpesDados = 0;
+
+  while (golpesDados < tresGolpes) {
+    const quienEntra = prompt("Usuario:");
+    const claveDicha = prompt("Contraseña:");
+
+    if (
+      quienEntra === llaveDelMostrador &&
+      claveDicha === secretoDelTaller
+    ) {
+      console.log("Acceso concedido al inventario de mantenimiento Bendario.");
+      return true;
+    }
+
+    golpesDados++;
+    const golpesQueQuedan = tresGolpes - golpesDados;
+
+    if (golpesQueQuedan > 0) {
+      alert(`Datos incorrectos. Quedan ${golpesQueQuedan} intentos.`);
+    } else {
+      alert("Acceso bloqueado en el sistema de mantenimiento Bendario.");
+    }
+  }
+
+  return false;
+}
+
+// MANOS A LA OBRA: MOSTRADOR DE OPERACIONES
+function manosALaObra() {
+  let caminoEscogido = "";
+
+  while (caminoEscogido !== "4") {
+    caminoEscogido = prompt(
+      "Mantenimiento de equipos de cómputo Bendario\n" +
+      "1. Consultar disponibilidad\n" +
+      "2. Registrar préstamo\n" +
+      "3. Calcular recargo por retraso\n" +
+      "4. Salir"
+    );
+
+    if (caminoEscogido === null) {
+      caminoEscogido = "4";
+    }
+
+    switch (caminoEscogido) {
+      case "1": {
+        const fierroSolicitado = prompt(
+          "Escribe: destornilladorPrecision, pulseraAntiestatica o estacionAireCaliente"
+        );
+
+        const fierroEncontrado = cajonDeLosTesoros[fierroSolicitado];
+
+        if (fierroEncontrado === undefined) {
+          console.log("Herramienta no registrada en el inventario Bendario.");
+        } else {
+          const piezasQueQuedan = contarLoQueQueda(fierroEncontrado);
+          console.log(`${fierroEncontrado.comoSeLlama}: ${piezasQueQuedan} disponibles.`);
+        }
+        break;
+      }
+
+      // SALIDA DE HERRAMIENTAS DEL TALLER
+      case "2": {
+        const fierroSolicitado = prompt(
+          "¿Qué herramienta deseas prestar? (destornilladorPrecision, pulseraAntiestatica o estacionAireCaliente)"
+        );
+
+        const fierroEncontrado = cajonDeLosTesoros[fierroSolicitado];
+
+        if (fierroEncontrado === undefined) {
+          console.log("Herramienta no registrada en el inventario Bendario.");
+        } else if (contarLoQueQueda(fierroEncontrado) > 0) {
+          fierroEncontrado.cuantasSalieron++;
+          console.log(`Préstamo registrado: ${fierroEncontrado.comoSeLlama}.`);
+        } else {
+          console.log(`No quedan unidades disponibles de ${fierroEncontrado.comoSeLlama}.`);
+        }
+        break;
+      }
+
+      // CUENTAS POR DEMORAS
+      case "3": {
+        const diasDeDemora = Number(prompt("¿Cuántos días de retraso?"));
+        const cobroPorDia = Number(prompt("¿Cuál es el recargo por día?"));
+
+        if (
+          Number.isInteger(diasDeDemora) &&
+          diasDeDemora >= 0 &&
+          Number.isFinite(cobroPorDia) &&
+          cobroPorDia >= 0
+        ) {
+          const cuentaFinal = sacarLaCuenta(diasDeDemora, cobroPorDia);
+          console.log(`Recargo por retraso: ${cuentaFinal}.`);
+        } else {
+          console.log("Ingresa días y recargo válidos.");
+        }
+        break;
+      }
+
+      case "4":
+        console.log("Sesión de mantenimiento Bendario finalizada.");
+        break;
+
+      default:
+        console.log("Opción no válida en el menú de mantenimiento Bendario.");
+    }
+  }
+}
+
+// ABRIR EL CHUZO: ARRANQUE DEL SISTEMA
+function abrirElChuzo() {
+  const entradaPermitida = quienTocaLaPuerta();
+
+  if (entradaPermitida === true) {
+    manosALaObra();
+  }
+}
+
+abrirElChuzo();
+
+  </script>
 </body>
 </html>
