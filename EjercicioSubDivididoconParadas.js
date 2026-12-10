@@ -43,7 +43,7 @@ function quienTocaLaPuerta() {
       quienEntra === llaveDelMostrador &&
       claveDicha === secretoDelTaller
     ) {
-      console.log("Acceso concedido al inventario de mantenimiento Bendario.");
+      console.log("Acceso concedido al inventario de la ferretería digo ferreteria Bendario.");
       return true;
     }
 
