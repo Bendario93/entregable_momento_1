@@ -1,0 +1,38 @@
+
+QUE ES EL DOM?
+
+Modelo de Objetos del Documento (DOM)
+El Modelo de Objetos del Documento (DOM) conecta las páginas web con scripts o lenguajes de programación al representar en memoria la estructura de un documento (como el HTML que define una página web). Por lo general, se asocia con JavaScript, aunque modelar documentos HTML, SVG o XML como objetos no forma parte del núcleo del lenguaje JavaScript.
+
+
+
+
+COMO SE INTEGRA EL DOM?
+
+Para que JavaScript pueda interactuar con los elementos sin errores (antes de que existan en pantalla), enlaza tu archivo .js usando el atributo defer dentro del <head> o colócalo justo antes de cerrar la etiqueta </body>
+
+
+QUEDARIA INTEGRADO DE LA SIGUIENTE FORMA:
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Ejemplo DOM</title>
+  <!-- 'defer' asegura que el script se ejecute cuando el HTML ya cargó -->
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <h1 id="titulo">Hola mundo</h1>
+  <button id="btn-cambiar">Cambiar texto</button>
+</body>
+</html>
+
+
+
+
+QUE METODOS SE UTILIZAN PARA CAPTURAR EL DOM?
+
+Para capturar datos en el DOM, el proceso se divide en dos partes: seleccionar el elemento HTML en el documento y luego extraer su valor o contenido mediante una propiedad.
+
+
